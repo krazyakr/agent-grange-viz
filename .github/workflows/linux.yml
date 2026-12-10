@@ -20,7 +20,7 @@ jobs:
       - name: Install Linux desktop and Debian packaging dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y debhelper fakeroot dpkg-dev python3-gi gir1.2-gtk-4.0 gir1.2-vte-3.91 xvfb dbus-x11
+          sudo apt-get install -y build-essential debhelper fakeroot dpkg-dev python3-gi gir1.2-gtk-4.0 gir1.2-vte-3.91 xvfb dbus-x11
 
       - name: Install Python dependencies
         run: |
