@@ -4,9 +4,10 @@
 Where agent-grange-viz keeps its own files.
 
 Run from a checkout (`python main.py`) everything stays next to the code: logs/ and
-settings.json, both ignored by git. Run as the bundled Mac app (PyInstaller sets sys.frozen)
-the bundle is signed and read-only, so logs go to ~/Library/Logs/agent-grange-viz and the
-settings to ~/Library/Application Support/agent-grange-viz.
+settings.json, both ignored by git. Run as the packaged app (PyInstaller sets sys.frozen) the
+code is read-only, so the platform says where they go (desktop.py): on the Mac
+~/Library/Logs/agent-grange-viz and ~/Library/Application Support/agent-grange-viz, on Linux
+the XDG state and config folders.
 
 There are no secrets to keep: the viewer reads the grange's local API on GRANGE_HOST
 (127.0.0.1 by default), which asks for none, and nothing else.
@@ -18,6 +19,8 @@ import logging
 import os
 import sys
 from pathlib import Path
+
+import desktop
 
 log = logging.getLogger("agent_grange_viz.files")
 
@@ -38,7 +41,7 @@ def log_dir() -> Path:
     if FROZEN and sys.platform == "linux":
         return _xdg_home("XDG_STATE_HOME", ".local/state") / APP_NAME
     if FROZEN:
-        return Path.home() / "Library" / "Logs" / APP_NAME
+        return desktop.current().app_log_dir(APP_NAME)
     return CODE_DIR / "logs"
 
 
@@ -50,7 +53,7 @@ def data_dir() -> Path:
     if FROZEN and sys.platform == "linux":
         return _xdg_home("XDG_CONFIG_HOME", ".config") / APP_NAME
     if FROZEN:
-        return Path.home() / "Library" / "Application Support" / APP_NAME
+        return desktop.current().app_data_dir(APP_NAME)
     return CODE_DIR
 
 
@@ -78,8 +81,8 @@ def write_json(path: Path, data: object) -> bool:
 
 
 def app_version() -> str:
-    """The release number without a leading v, or "" if unknown. The Mac app passes its
-    bundle version in AGENT_GRANGE_VIZ_VERSION; a run from a checkout reads the VERSION file
+    """The release number without a leading v, or "" if unknown. The app's window passes its
+    version in AGENT_GRANGE_VIZ_VERSION; a run from a checkout reads the VERSION file
     (the bundled copy carries that file too)."""
     v = os.environ.get("AGENT_GRANGE_VIZ_VERSION", "").strip()
     if not v:

@@ -1,11 +1,7 @@
 # Copyright (C) 2026 Don Patterson
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Where the app keeps its files, from a checkout and as the bundled Mac app, and the
-version it says it is."""
-from pathlib import Path
-
-import pytest
-
+"""Where the app keeps its files from a checkout, and the version it says it is. (Where the
+packaged app keeps them is the platform's to say: test_desktop.py.)"""
 import apppaths
 
 
@@ -15,15 +11,7 @@ def test_a_checkout_keeps_everything_beside_the_code(monkeypatch):
     assert apppaths.log_file() == apppaths.CODE_DIR / "logs" / "agent-grange-viz.log"
 
 
-def test_the_mac_app_keeps_them_in_the_library(monkeypatch):
-    monkeypatch.setattr(apppaths, "FROZEN", True)
-    monkeypatch.setattr(apppaths.sys, "platform", "darwin")
-    library = Path.home() / "Library"
-    assert apppaths.data_dir() == library / "Application Support" / "agent-grange-viz"
-    assert apppaths.log_file() == library / "Logs" / "agent-grange-viz" / "agent-grange-viz.log"
-
-
-def test_the_mac_app_says_which_version_it_is(monkeypatch):
+def test_the_packaged_app_says_which_version_it_is(monkeypatch):
     monkeypatch.setenv("AGENT_GRANGE_VIZ_VERSION", "v9.8.7")
     assert apppaths.app_version() == "9.8.7"
 
