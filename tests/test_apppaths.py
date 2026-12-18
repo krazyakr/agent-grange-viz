@@ -3,6 +3,7 @@
 """Where the app keeps its files from a checkout, and the version it says it is. (Where the
 packaged app keeps them is the platform's to say: test_desktop.py.)"""
 import apppaths
+import pytest
 
 
 def test_a_checkout_keeps_everything_beside_the_code(monkeypatch):
