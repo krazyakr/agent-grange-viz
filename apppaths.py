@@ -30,16 +30,7 @@ FROZEN = bool(getattr(sys, "frozen", False))
 CODE_DIR = Path(__file__).resolve().parent
 
 
-def _xdg_home(variable: str, fallback: str) -> Path:
-    value = Path(os.environ.get(variable, ""))
-    if value.is_absolute():
-        return value
-    return Path.home() / fallback
-
-
 def log_dir() -> Path:
-    if FROZEN and sys.platform == "linux":
-        return _xdg_home("XDG_STATE_HOME", ".local/state") / APP_NAME
     if FROZEN:
         return desktop.current().app_log_dir(APP_NAME)
     return CODE_DIR / "logs"
@@ -50,8 +41,6 @@ def log_file() -> Path:
 
 
 def data_dir() -> Path:
-    if FROZEN and sys.platform == "linux":
-        return _xdg_home("XDG_CONFIG_HOME", ".config") / APP_NAME
     if FROZEN:
         return desktop.current().app_data_dir(APP_NAME)
     return CODE_DIR

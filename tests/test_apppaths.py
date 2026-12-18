@@ -3,7 +3,6 @@
 """Where the app keeps its files from a checkout, and the version it says it is. (Where the
 packaged app keeps them is the platform's to say: test_desktop.py.)"""
 import apppaths
-import pytest
 
 
 def test_a_checkout_keeps_everything_beside_the_code(monkeypatch):
@@ -26,36 +25,3 @@ def test_no_version_file_is_no_version(monkeypatch, tmp_path):
     monkeypatch.delenv("AGENT_GRANGE_VIZ_VERSION", raising=False)
     monkeypatch.setattr(apppaths, "CODE_DIR", tmp_path)
     assert apppaths.app_version() == ""
-
-
-def test_a_frozen_linux_app_uses_xdg_directories(monkeypatch, tmp_path):
-    monkeypatch.setattr(apppaths, "FROZEN", True)
-    monkeypatch.setattr(apppaths.sys, "platform", "linux")
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
-
-    assert apppaths.data_dir() == tmp_path / "config" / "agent-grange-viz"
-    assert apppaths.log_dir() == tmp_path / "state" / "agent-grange-viz"
-
-
-def test_a_frozen_linux_app_falls_back_to_home_directories(monkeypatch, tmp_path):
-    monkeypatch.setattr(apppaths, "FROZEN", True)
-    monkeypatch.setattr(apppaths.sys, "platform", "linux")
-    monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-    monkeypatch.delenv("XDG_STATE_HOME", raising=False)
-
-    assert apppaths.data_dir() == tmp_path / ".config" / "agent-grange-viz"
-    assert apppaths.log_dir() == tmp_path / ".local" / "state" / "agent-grange-viz"
-
-
-@pytest.mark.parametrize("value", ["", "relative/path"])
-def test_a_frozen_linux_app_ignores_invalid_xdg_directories(monkeypatch, tmp_path, value):
-    monkeypatch.setattr(apppaths, "FROZEN", True)
-    monkeypatch.setattr(apppaths.sys, "platform", "linux")
-    monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setenv("XDG_CONFIG_HOME", value)
-    monkeypatch.setenv("XDG_STATE_HOME", value)
-
-    assert apppaths.data_dir() == tmp_path / ".config" / "agent-grange-viz"
-    assert apppaths.log_dir() == tmp_path / ".local" / "state" / "agent-grange-viz"
